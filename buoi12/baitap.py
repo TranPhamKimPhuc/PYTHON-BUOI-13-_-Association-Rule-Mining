@@ -1,108 +1,157 @@
-# Lab 2 - Tiền xử lý dữ liệu khách hàng
-# Đặt file CSV cùng thư mục rồi chạy: python lab2_customer_preprocessing.py
-import numpy as np
+from pathlib import Path
 import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
+import numpy as np
 from sklearn.model_selection import train_test_split
+from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
 
-pd.set_option("display.width", 200)
-pd.set_option("display.max_columns", None)   # in đủ cột
+# =========================================================
+# TÌM ĐƯỜNG DẪN FILE DỮ LIỆU
+# =========================================================
+BASE_DIR = Path(__file__).resolve().parent
+candidates = [
+    BASE_DIR / "customer_data_preprocessing_lab.csv",
+    BASE_DIR / "customer_data_preprocessing.csv",
+]
+DATA_PATH = next((p for p in candidates if p.exists()), candidates[1])
 
-# ===== A. KHÁM PHÁ DỮ LIỆU =====
-df = pd.read_csv("customer_data_preprocessing.csv")
-print("5 dòng đầu:\n", df.head())
-print("\nKích thước:", df.shape)
-print("\nKiểu dữ liệu:\n", df.dtypes)
-print("\nThống kê mô tả:\n", df.describe(include="all"))
+# =========================================================
+# PHẦN A: KHÁM PHÁ DỮ LIỆU (EDA)
+# =========================================================
+df = pd.read_csv(DATA_PATH)
 
-missing = pd.DataFrame({
-    "so_luong": df.isna().sum(),
-    "ty_le_%": (df.isna().mean() * 100).round(2),
+print("=== PHẦN A: KHÁM PHÁ DỮ LIỆU ===")
+print("Kích thước dữ liệu:", df.shape)
+print("\n5 dòng đầu tiên:")
+print(df.head())
+print("\nKiểu dữ liệu:")
+print(df.dtypes)
+print("\nThống kê mô tả (cột số):")
+print(df.describe())
+
+missing_summary = pd.DataFrame({
+    "missing_count": df.isna().sum(),
+    "missing_percent": (df.isna().mean() * 100).round(2)
 })
-print("\nMissing Values:\n", missing)
+print("\nMissing Values từng cột:")
+print(missing_summary)
 
-# ===== B. CHẤT LƯỢNG DỮ LIỆU =====
-print("\nSố dòng trùng hoàn toàn:", df.duplicated().sum())
-print("Số customer_id bị lặp:", df["customer_id"].duplicated().sum())
+# =========================================================
+# PHẦN B: KIỂM TRA CHẤT LƯỢNG DỮ LIỆU
+# =========================================================
+print("\n=== PHẦN B: CHẤT LƯỢNG DỮ LIỆU ===")
+print("Số dòng trùng hoàn toàn:", df.duplicated().sum())
+print("Số mã customer_id trùng:", df["customer_id"].duplicated().sum())
 
-# Xóa bản ghi trùng
-df = df.drop_duplicates().reset_index(drop=True)
-
-# Chuẩn hóa chữ: bỏ khoảng trắng thừa, đưa về chữ thường rồi ánh xạ
-df["gender"] = df["gender"].str.strip().str.lower().map(
-    {"male": "Male", "m": "Male", "nam": "Male",
-     "female": "Female", "f": "Female", "nữ": "Female"})
-df["city"] = df["city"].str.strip().replace({"HCMC": "Ho Chi Minh City"})
-df["membership"] = df["membership"].str.strip().str.title()
-
+# Kiểm tra các giá trị phân loại không nhất quán
 for col in ["gender", "city", "membership"]:
-    print("\n", df[col].value_counts(dropna=False))
+    print(f"\nGiá trị duy nhất trong '{col}':", df[col].value_counts(dropna=False).to_dict())
 
-# ===== C. LÀM SẠCH =====
+# Kiểm tra các giá trị số bất hợp lý
+print("\nCác dòng age bất hợp lý (< 0 hoặc > 100):")
+print(df[(df["age"] < 0) | (df["age"] > 100)])
+print("\nCác dòng annual_income_million_vnd bất hợp lý (< 0 hoặc > 500):")
+print(df[(df["annual_income_million_vnd"] < 0) | (df["annual_income_million_vnd"] > 500)])
+print("\nCác dòng spending_score bất hợp lý (< 0 hoặc > 100):")
+print(df[(df["spending_score"] < 0) | (df["spending_score"] > 100)])
+print("\nCác dòng visits_per_month bất hợp lý (< 0):")
+print(df[df["visits_per_month"] < 0])
+
+# =========================================================
+# PHẦN C: LÀM SẠCH DỮ LIỆU
+# =========================================================
+df_clean = df.copy()
+
+# 1. Xóa bản ghi trùng hoàn toàn
+df_clean = df_clean.drop_duplicates().reset_index(drop=True)
+
+# 2. Chuẩn hóa cách ghi cột phân loại
+gender_map = {
+    "male": "Male", "m": "Male", "nam": "Male",
+    "female": "Female", "f": "Female", "nu": "Female", "nữ": "Female"
+}
+city_map = {
+    "hcmc": "Ho Chi Minh City",
+    "ho chi minh city": "Ho Chi Minh City",
+    "ha noi": "Ha Noi",
+    "da nang": "Da Nang",
+    "can tho": "Can Tho"
+}
+membership_map = {
+    "gold": "Gold",
+    "silver": "Silver",
+    "bronze": "Bronze"
+}
+
+df_clean["gender"] = df_clean["gender"].str.strip().str.lower().map(gender_map)
+df_clean["city"] = df_clean["city"].str.strip().str.lower().map(city_map)
+df_clean["membership"] = df_clean["membership"].str.strip().str.lower().map(membership_map)
+
+# 3. Đánh dấu giá trị bất hợp lý thành NaN (không xóa dòng)
+df_clean.loc[(df_clean["age"] < 0) | (df_clean["age"] > 100), "age"] = np.nan
+df_clean.loc[
+    (df_clean["annual_income_million_vnd"] < 0) | (df_clean["annual_income_million_vnd"] > 500),
+    "annual_income_million_vnd"
+] = np.nan
+df_clean.loc[(df_clean["spending_score"] < 0) | (df_clean["spending_score"] > 100), "spending_score"] = np.nan
+df_clean.loc[df_clean["visits_per_month"] < 0, "visits_per_month"] = np.nan
+
 num_cols = ["age", "annual_income_million_vnd", "spending_score", "visits_per_month"]
 cat_cols = ["gender", "city", "membership"]
 
-# Quy tắc giá trị hợp lệ (NaN được xét riêng)
-invalid = {
-    "age": (df["age"] < 18) | (df["age"] > 100),
-    # thu nhập phải > 0; 999 được xem là mã giữ chỗ (giả định)
-    "annual_income_million_vnd": (df["annual_income_million_vnd"] <= 0)
-                                 | (df["annual_income_million_vnd"] == 999),
-    "spending_score": (df["spending_score"] < 0) | (df["spending_score"] > 100),
-    "visits_per_month": df["visits_per_month"] < 0,
-}
+print("\n=== PHẦN C: SAU KHI XÓA TRÙNG, CHUẨN HÓA & ĐÁNH DẤU NaN ===")
+print("Kích thước:", df_clean.shape)
+print("Missing Values trước khi điền:\n", df_clean.isna().sum())
 
-# Đánh dấu giá trị không hợp lệ thành NaN (không xóa cả dòng)
-for col, mask in invalid.items():
-    print(f"\nKhông hợp lệ ở {col}:\n", df.loc[mask, ["customer_id", col]])
-    df.loc[mask, col] = np.nan
+# Xuất file customer_data_cleaned.csv (điền bằng median/mode để nộp file sạch)
+df_export = df_clean.copy()
+for col in num_cols:
+    df_export[col] = df_export[col].fillna(df_export[col].median())
+for col in cat_cols:
+    df_export[col] = df_export[col].fillna(df_export[col].mode()[0])
 
-# Chia train/test TRƯỚC khi tính bất kỳ giá trị nào từ dữ liệu
-X = df[num_cols + cat_cols]          # không dùng customer_id
+output_csv = BASE_DIR / "customer_data_cleaned.csv"
+df_export.to_csv(output_csv, index=False)
+print(f"\nĐã lưu file sạch: {output_csv}")
+print("Tổng Missing sau khi điền:", df_export.isna().sum().sum())
+print("Tổng dòng trùng sau khi xử lý:", df_export.duplicated().sum())
+
+# =========================================================
+# PHẦN D & E: ENCODING, SCALING & PIPELINE (TRÁNH DATA LEAKAGE)
+# Dùng df_clean (vẫn giữ NaN) để imputer/scaler chỉ fit trên tập train
+# =========================================================
+X = df_clean.drop(columns=["customer_id"])  # Không dùng customer_id làm đặc trưng
 X_train, X_test = train_test_split(X, test_size=0.2, random_state=42)
 
-# Điền thiếu: số dùng median, phân loại dùng mode (chỉ học từ tập train)
-df_clean = df.copy()
-df_clean[num_cols] = df_clean[num_cols].fillna(X_train[num_cols].median())
-df_clean[cat_cols] = df_clean[cat_cols].fillna(X_train[cat_cols].mode().iloc[0])
-
-print("\nMissing sau làm sạch:\n", df_clean.isna().sum())
-print("Trùng sau làm sạch:", df_clean.duplicated().sum())
-df_clean.to_csv("customer_data_cleaned.csv", index=False)
-
-# ===== D. ENCODING & SCALING =====
-# fit trên train, transform cho toàn bộ dữ liệu
-encoder = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
-scaler = StandardScaler()
-encoder.fit(df_clean.loc[X_train.index, cat_cols])
-scaler.fit(df_clean.loc[X_train.index, num_cols])
-
-encoded = pd.DataFrame(encoder.transform(df_clean[cat_cols]),
-                       columns=encoder.get_feature_names_out(cat_cols))
-scaled = pd.DataFrame(scaler.transform(df_clean[num_cols]), columns=num_cols)
-df_transformed = pd.concat([scaled, encoded], axis=1)
-print("\nDữ liệu sau biến đổi:\n", df_transformed.head())
-
-# ===== E. PIPELINE =====
-num_pipeline = Pipeline([
+numeric_pipeline = Pipeline(steps=[
     ("imputer", SimpleImputer(strategy="median")),
-    ("scaler", StandardScaler()),
+    ("scaler", StandardScaler())
 ])
-cat_pipeline = Pipeline([
+
+categorical_pipeline = Pipeline(steps=[
     ("imputer", SimpleImputer(strategy="most_frequent")),
-    ("onehot", OneHotEncoder(handle_unknown="ignore")),
-])
-preprocessor = ColumnTransformer([
-    ("num", num_pipeline, num_cols),
-    ("cat", cat_pipeline, cat_cols),
+    ("encoder", OneHotEncoder(handle_unknown="ignore", sparse_output=False))
 ])
 
-X_train_ready = preprocessor.fit_transform(X_train)   # chỉ fit trên train
-X_test_ready = preprocessor.transform(X_test)         # test chỉ transform
+preprocessor = ColumnTransformer(transformers=[
+    ("num", numeric_pipeline, num_cols),
+    ("cat", categorical_pipeline, cat_cols)
+])
 
-print("\nX_train:", X_train.shape, "->", X_train_ready.shape)
-print("X_test :", X_test.shape, "->", X_test_ready.shape)
-print("Đặc trưng:", list(preprocessor.get_feature_names_out()))
+# Fit CHỈ trên tập train, transform trên cả train và test
+X_train_processed = preprocessor.fit_transform(X_train)
+X_test_processed = preprocessor.transform(X_test)
+
+cat_feature_names = list(
+    preprocessor.named_transformers_["cat"].named_steps["encoder"].get_feature_names_out(cat_cols)
+)
+all_feature_names = num_cols + cat_feature_names
+
+print("\n=== PHẦN E: KẾT QUẢ PIPELINE ===")
+print("X_train gốc:", X_train.shape, "-> sau biến đổi:", X_train_processed.shape)
+print("X_test gốc:", X_test.shape, "-> sau biến đổi:", X_test_processed.shape)
+print("Danh sách 13 cột đầu ra:", all_feature_names)
+print("Còn NaN trong X_train_processed:", np.isnan(X_train_processed).any())
+print("Còn NaN trong X_test_processed:", np.isnan(X_test_processed).any())
