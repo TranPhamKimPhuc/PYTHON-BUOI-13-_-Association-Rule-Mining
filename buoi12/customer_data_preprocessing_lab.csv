@@ -1,0 +1,52 @@
+﻿customer_id,gender,age,city,annual_income_million_vnd,spending_score,visits_per_month,membership
+C001,Male,23.0,Ho Chi Minh City,12.5,78.0,8.0,Gold
+C002,Female,31.0,Ha Noi,18.0,65.0,5.0,Silver
+C003,male,28.0,Da Nang,15.2,82.0,9.0,Gold
+C004,F,45.0,Can Tho,32.0,40.0,3.0,Bronze
+C005,Female,36.0,Ho Chi Minh City,25.5,55.0,4.0,Silver
+C006,Nam,22.0,HCMC,10.0,90.0,12.0,Gold
+C007,Male,52.0,Ha Noi,45.0,30.0,2.0,Bronze
+C008,female,29.0,Da Nang,16.8,72.0,7.0,Gold
+C009,M,41.0,Can Tho,28.0,48.0,3.0,Silver
+C010,Female,34.0,Ho Chi Minh City,22.0,60.0,5.0,Silver
+C011,Male,27.0,Ha Noi,14.0,85.0,10.0,Gold
+C012,Female,39.0,Da Nang,30.0,42.0,3.0,Bronze
+C013,Male,33.0,HCMC,21.0,68.0,6.0,Silver
+C014,Female,26.0,Can Tho,13.5,88.0,11.0,Gold
+C015,Male,48.0,Ha Noi,38.0,35.0,2.0,Bronze
+C016,Female,30.0,Ho Chi Minh City,19.5,75.0,8.0,Gold
+C017,Male,35.0,Da Nang,24.0,58.0,4.0,Silver
+C018,Female,42.0,Can Tho,29.0,45.0,3.0,Bronze
+C019,Male,24.0,Ha Noi,11.0,92.0,13.0,Gold
+C020,Female,37.0,HCMC,27.5,52.0,4.0,Silver
+C021,Male,29.0,Da Nang,17.0,80.0,9.0,Gold
+C022,Female,33.0,Can Tho,20.0,63.0,5.0,Silver
+C023,Male,55.0,Ha Noi,50.0,25.0,1.0,Bronze
+C024,Female,25.0,Ho Chi Minh City,12.0,95.0,14.0,Gold
+C025,Male,40.0,Da Nang,31.0,44.0,3.0,Bronze
+C026,Female,32.0,Can Tho,21.5,67.0,6.0,Silver
+C027,Male,30.0,Ha Noi,19.0,73.0,7.0,Gold
+C028,Female,46.0,HCMC,35.0,38.0,2.0,Bronze
+C029,Male,21.0,Da Nang,9.5,98.0,15.0,Gold
+C030,Female,38.0,Can Tho,28.5,50.0,4.0,Silver
+C031,Male,34.0,Ho Chi Minh City,23.0,62.0,5.0,Silver
+C032,Female,27.0,Ha Noi,14.5,86.0,10.0,Gold
+C033,Male,43.0,Da Nang,34.0,39.0,2.0,Bronze
+C034,Female,35.0,Can Tho,24.5,59.0,5.0,Silver
+C035,Male,26.0,HCMC,13.0,89.0,11.0,Gold
+C036,Female,150.0,Ha Noi,26.0,55.0,4.0,Silver
+C037,Male,31.0,Da Nang,999.0,70.0,6.0,Gold
+C038,Female,28.0,Can Tho,17.5,150.0,8.0,Gold
+C039,Male,39.0,Ho Chi Minh City,-5.0,46.0,3.0,Bronze
+C040,Female,24.0,Ha Noi,10.5,91.0,-2.0,Gold
+C041,,33.0,Da Nang,22.0,64.0,5.0,Silver
+C042,Female,,Can Tho,19.0,70.0,6.0,Silver
+C043,Male,29.0,,16.0,78.0,8.0,Gold
+C044,Male,,Ha Noi,,58.0,4.0,Silver
+C045,Female,41.0,Ho Chi Minh City,30.0,,3.0,Bronze
+C046,M,36.0,Da Nang,25.0,61.0,,Silver
+C047,Female,32.0,Can Tho,21.0,66.0,5.0,
+C048,Male,27.0,HCMC,15.0,83.0,9.0,gold
+C049,female,44.0,Ha Noi,36.0,37.0,2.0,Bronze
+C050,Nam,30.0,Ho Chi Minh City,20.0,69.0,6.0,Silver
+C005,Female,36.0,Ho Chi Minh City,25.5,55.0,4.0,Silver
